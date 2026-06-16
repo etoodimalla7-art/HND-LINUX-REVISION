@@ -1,0 +1,528 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary);background:transparent}
+.app{padding:1rem 0}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.5rem}
+.nav-btn{padding:8px 16px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
+.nav-btn.active{background:var(--color-background-tertiary);color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.section{display:none}
+.section.active{display:block}
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:1.5rem}
+.topic-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem;cursor:pointer;transition:border-color .15s}
+.topic-card:hover{border-color:var(--color-border-primary)}
+.topic-card.active{border:1.5px solid var(--color-border-info)}
+.topic-icon{font-size:22px;margin-bottom:8px}
+.topic-title{font-size:14px;font-weight:500;margin-bottom:4px}
+.topic-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);background:var(--color-background-danger);color:var(--color-text-danger)}
+.topic-badge.med{background:var(--color-background-warning);color:var(--color-text-warning)}
+.topic-badge.low{background:var(--color-background-success);color:var(--color-text-success)}
+.content-box{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem}
+.content-box h3{font-size:16px;font-weight:500;margin-bottom:1rem;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.def-row{display:grid;grid-template-columns:160px 1fr;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:14px}
+.def-row:last-child{border:none}
+.def-key{font-weight:500;color:var(--color-text-secondary);font-size:13px}
+.cmd{background:var(--color-background-tertiary);border-radius:var(--border-radius-md);padding:6px 10px;font-family:var(--font-mono);font-size:12px;margin:4px 0;display:block;border-left:3px solid var(--color-border-info)}
+.note-box{background:var(--color-background-warning);border:0.5px solid var(--color-border-warning);border-radius:var(--border-radius-md);padding:10px 14px;font-size:13px;margin-top:1rem;color:var(--color-text-warning)}
+.note-box strong{color:var(--color-text-warning)}
+.qa-item{margin-bottom:1rem;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.qa-q{padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;background:var(--color-background-secondary)}
+.qa-q:hover{background:var(--color-background-tertiary)}
+.qa-a{display:none;padding:12px 14px;font-size:13px;line-height:1.7;background:var(--color-background-primary);color:var(--color-text-secondary)}
+.qa-a.open{display:block}
+.qa-a code{font-family:var(--font-mono);background:var(--color-background-tertiary);padding:1px 5px;border-radius:4px;font-size:12px}
+.step{display:flex;gap:12px;padding:8px 0;font-size:14px;align-items:flex-start}
+.step-num{min-width:26px;height:26px;border-radius:50%;background:var(--color-background-tertiary);border:0.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);margin:2px;background:var(--color-background-info);color:var(--color-text-info)}
+.perm-row{display:grid;grid-template-columns:60px 130px 1fr;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px;align-items:center}
+.perm-num{font-family:var(--font-mono);font-weight:500;font-size:15px}
+.progress-bar{height:6px;background:var(--color-background-tertiary);border-radius:3px;margin-top:4px}
+.progress-fill{height:6px;background:var(--color-border-info);border-radius:3px;transition:width .3s}
+.quiz-card{padding:1rem}
+.quiz-q{font-size:15px;font-weight:500;margin-bottom:1rem;line-height:1.5}
+.quiz-opt{display:block;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);cursor:pointer;font-size:13px;transition:all .15s}
+.quiz-opt:hover{border-color:var(--color-border-primary);background:var(--color-background-secondary)}
+.quiz-opt.correct{background:var(--color-background-success);border-color:var(--color-border-success);color:var(--color-text-success)}
+.quiz-opt.wrong{background:var(--color-background-danger);border-color:var(--color-border-danger);color:var(--color-text-danger)}
+.quiz-feedback{font-size:13px;padding:10px 14px;border-radius:var(--border-radius-md);margin-top:8px;display:none}
+.quiz-feedback.show{display:block;background:var(--color-background-info);color:var(--color-text-info)}
+.quiz-next{margin-top:12px;padding:8px 18px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);cursor:pointer;font-size:13px;display:none}
+.score-box{text-align:center;padding:1.5rem}
+.score-num{font-size:48px;font-weight:500}
+</style>
+
+<div class="app">
+<h2 class="sr-only">HND Linux and Windows Server interactive study guide</h2>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showSection('overview')"><i class="ti ti-map" aria-hidden="true"></i> Overview</button>
+  <button class="nav-btn" onclick="showSection('linux')"><i class="ti ti-terminal" aria-hidden="true"></i> Linux Topics</button>
+  <button class="nav-btn" onclick="showSection('windows')"><i class="ti ti-server" aria-hidden="true"></i> Windows Server</button>
+  <button class="nav-btn" onclick="showSection('perms')"><i class="ti ti-lock" aria-hidden="true"></i> Permissions</button>
+  <button class="nav-btn" onclick="showSection('qa')"><i class="ti ti-help" aria-hidden="true"></i> Q&A Answers</button>
+  <button class="nav-btn" onclick="showSection('quiz')"><i class="ti ti-pencil" aria-hidden="true"></i> Practice Quiz</button>
+</div>
+
+<div id="overview" class="section active">
+  <div class="content-box" style="margin-bottom:1rem">
+    <h3><i class="ti ti-alert-triangle" aria-hidden="true"></i> Don't be scared — here is your map</h3>
+    <p style="font-size:14px;margin-bottom:1rem;color:var(--color-text-secondary)">Your exam has 3 sections. Click a topic button in the nav above to study it in detail.</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;text-align:center">
+        <div style="font-size:22px;margin-bottom:6px">A</div>
+        <div style="font-size:13px;font-weight:500">Networking</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">25–30 marks</div>
+        <div style="font-size:11px;margin-top:6px;color:var(--color-text-secondary)">Topology, IP, subnetting, routing</div>
+      </div>
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;text-align:center">
+        <div style="font-size:22px;margin-bottom:6px">B</div>
+        <div style="font-size:13px;font-weight:500">Administration</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">20–50 marks</div>
+        <div style="font-size:11px;margin-top:6px;color:var(--color-text-secondary)">Linux + Windows Server config</div>
+      </div>
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;text-align:center">
+        <div style="font-size:22px;margin-bottom:6px">C</div>
+        <div style="font-size:13px;font-weight:500">Security</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">10–25 marks</div>
+        <div style="font-size:11px;margin-top:6px;color:var(--color-text-secondary)">Firewalls, crypto, threats</div>
+      </div>
+    </div>
+  </div>
+  <div class="content-box">
+    <h3>Hot topics — study these first</h3>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <span>SSH — definition, port, 4 things it does, security</span><span class="topic-badge">Every paper</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <span>chmod / file permissions (rwx → numbers)</span><span class="topic-badge">Every paper</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <span>Linux vs UNIX — definition difference</span><span class="topic-badge">4/5 papers</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <span>Windows Server: Active Directory, DNS, DHCP</span><span class="topic-badge">4/5 papers</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <span>DHCP config (dhcpd.conf / Windows DHCP)</span><span class="topic-badge med">3/5 papers</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <span>rsync — what it is, write the command</span><span class="topic-badge med">3/5 papers</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <span>iptables — 3 chains, 3 targets, write rules</span><span class="topic-badge med">3/5 papers</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0">
+        <span>Subnetting — /26, /27, host ranges</span><span class="topic-badge med">Every paper</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="linux" class="section">
+  <div class="topic-grid">
+    <div class="topic-card active" onclick="showLinux('ssh')" id="tc-ssh"><div class="topic-icon"><i class="ti ti-terminal-2" aria-hidden="true"></i></div><div class="topic-title">SSH</div><span class="topic-badge">Every paper</span></div>
+    <div class="topic-card" onclick="showLinux('users')" id="tc-users"><div class="topic-icon"><i class="ti ti-users" aria-hidden="true"></i></div><div class="topic-title">Users & Groups</div><span class="topic-badge">Every paper</span></div>
+    <div class="topic-card" onclick="showLinux('perms2')" id="tc-perms2"><div class="topic-icon"><i class="ti ti-lock" aria-hidden="true"></i></div><div class="topic-title">Permissions</div><span class="topic-badge">Every paper</span></div>
+    <div class="topic-card" onclick="showLinux('basics')" id="tc-basics"><div class="topic-icon"><i class="ti ti-brand-debian" aria-hidden="true"></i></div><div class="topic-title">Linux Basics</div><span class="topic-badge med">4/5 papers</span></div>
+    <div class="topic-card" onclick="showLinux('services')" id="tc-services"><div class="topic-icon"><i class="ti ti-settings" aria-hidden="true"></i></div><div class="topic-title">Services & Cron</div><span class="topic-badge med">3/5 papers</span></div>
+    <div class="topic-card" onclick="showLinux('firewall')" id="tc-firewall"><div class="topic-icon"><i class="ti ti-shield" aria-hidden="true"></i></div><div class="topic-title">iptables</div><span class="topic-badge med">3/5 papers</span></div>
+  </div>
+  <div id="linux-content" class="content-box"></div>
+</div>
+
+<div id="windows" class="section">
+  <div class="topic-grid">
+    <div class="topic-card active" onclick="showWin('overview')" id="wc-overview"><div class="topic-icon"><i class="ti ti-server" aria-hidden="true"></i></div><div class="topic-title">What is Windows Server?</div><span class="topic-badge">Essential</span></div>
+    <div class="topic-card" onclick="showWin('ad')" id="wc-ad"><div class="topic-icon"><i class="ti ti-sitemap" aria-hidden="true"></i></div><div class="topic-title">Active Directory</div><span class="topic-badge">Most tested</span></div>
+    <div class="topic-card" onclick="showWin('dns')" id="wc-dns"><div class="topic-icon"><i class="ti ti-world" aria-hidden="true"></i></div><div class="topic-title">DNS Server</div><span class="topic-badge med">High</span></div>
+    <div class="topic-card" onclick="showWin('dhcp')" id="wc-dhcp"><div class="topic-icon"><i class="ti ti-network" aria-hidden="true"></i></div><div class="topic-title">DHCP Server</div><span class="topic-badge med">High</span></div>
+    <div class="topic-card" onclick="showWin('domain')" id="wc-domain"><div class="topic-icon"><i class="ti ti-users-group" aria-hidden="true"></i></div><div class="topic-title">Domain & Clients</div><span class="topic-badge med">High</span></div>
+    <div class="topic-card" onclick="showWin('install')" id="wc-install"><div class="topic-icon"><i class="ti ti-download" aria-hidden="true"></i></div><div class="topic-title">Installation Steps</div><span class="topic-badge low">Medium</span></div>
+  </div>
+  <div id="win-content" class="content-box"></div>
+</div>
+
+<div id="perms" class="section">
+  <div class="content-box" style="margin-bottom:1rem">
+    <h3>How Linux permissions work</h3>
+    <p style="font-size:13px;margin-bottom:1rem;color:var(--color-text-secondary)">Every file has 3 sets of permissions: Owner (u), Group (g), Others (o). Each set has r=4, w=2, x=1.</p>
+    <div class="perm-row" style="font-weight:500;font-size:12px;color:var(--color-text-secondary)"><span>Number</span><span>Symbols</span><span>What it means</span></div>
+    <div class="perm-row"><span class="perm-num">777</span><span style="font-family:var(--font-mono);font-size:12px">rwxrwxrwx</span><span style="font-size:13px;color:var(--color-text-danger)">Everyone can do everything — DANGEROUS</span></div>
+    <div class="perm-row"><span class="perm-num">755</span><span style="font-family:var(--font-mono);font-size:12px">rwxr-xr-x</span><span style="font-size:13px">Programs, web folders. Others can run but not edit.</span></div>
+    <div class="perm-row"><span class="perm-num">750</span><span style="font-family:var(--font-mono);font-size:12px">rwxr-x---</span><span style="font-size:13px">Owner full, group run, others blocked.</span></div>
+    <div class="perm-row"><span class="perm-num">644</span><span style="font-family:var(--font-mono);font-size:12px">rw-r--r--</span><span style="font-size:13px">Normal files. Owner edits, others only read.</span></div>
+    <div class="perm-row"><span class="perm-num">640</span><span style="font-family:var(--font-mono);font-size:12px">rw-r-----</span><span style="font-size:13px">Owner edits, group reads, others blocked.</span></div>
+    <div class="perm-row"><span class="perm-num">600</span><span style="font-family:var(--font-mono);font-size:12px">rw-------</span><span style="font-size:13px">Private. Owner only. SSH keys must be 600.</span></div>
+    <div class="perm-row"><span class="perm-num">700</span><span style="font-family:var(--font-mono);font-size:12px">rwx------</span><span style="font-size:13px">Private directory. Owner only.</span></div>
+  </div>
+  <div class="content-box" style="margin-bottom:1rem">
+    <h3>How to convert rwxr-xr-- → number</h3>
+    <div class="step"><div class="step-num">1</div><div style="font-size:13px">Split into 3 groups: <code style="font-family:var(--font-mono);background:var(--color-background-tertiary);padding:2px 6px;border-radius:4px">rwx</code> <code style="font-family:var(--font-mono);background:var(--color-background-tertiary);padding:2px 6px;border-radius:4px">r-x</code> <code style="font-family:var(--font-mono);background:var(--color-background-tertiary);padding:2px 6px;border-radius:4px">r--</code></div></div>
+    <div class="step"><div class="step-num">2</div><div style="font-size:13px">For each group: r=4, w=2, x=1, -=0. Add them up.</div></div>
+    <div class="step"><div class="step-num">3</div><div style="font-size:13px">rwx = 4+2+1 = <strong>7</strong> &nbsp;|&nbsp; r-x = 4+0+1 = <strong>5</strong> &nbsp;|&nbsp; r-- = 4+0+0 = <strong>4</strong></div></div>
+    <div class="step"><div class="step-num">4</div><div style="font-size:13px">Answer: <strong>754</strong></div></div>
+  </div>
+  <div class="content-box">
+    <h3>Commands</h3>
+    <span class="cmd">chmod 755 file.sh</span>
+    <span class="cmd">chmod u+x file.sh &nbsp;&nbsp;(symbolic: add execute for owner)</span>
+    <span class="cmd">chmod -R 644 /var/www &nbsp;&nbsp;(-R = apply to all files inside)</span>
+    <span class="cmd">chown student:staff file.txt &nbsp;&nbsp;(change owner AND group)</span>
+    <span class="cmd">chown -R www-data:www-data /var/www/html</span>
+    <div class="note-box" style="margin-top:1rem"><strong>Exam tip:</strong> The examiner WILL ask you to convert between symbolic (rwxr-xr-x) and numeric (755). Practice until it's automatic.</div>
+  </div>
+</div>
+
+<div id="qa" class="section">
+  <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem">Click any question to reveal the distinction-level answer.</p>
+  <div id="qa-list"></div>
+</div>
+
+<div id="quiz" class="section">
+  <div id="quiz-container"></div>
+</div>
+
+</div>
+
+<script>
+const linuxContent = {
+  ssh: {
+    title: 'SSH — Secure Shell',
+    html: `
+<div class="def-row"><div class="def-key">Full name</div><div>Secure Shell</div></div>
+<div class="def-row"><div class="def-key">Port</div><div><strong>22</strong> (default — change it for security)</div></div>
+<div class="def-row"><div class="def-key">What it is</div><div>An encrypted protocol for secure remote login and command execution on Linux servers. All data is encrypted unlike Telnet.</div></div>
+<div class="def-row"><div class="def-key">4 things it does</div><div>1. Remote terminal login &nbsp; 2. Remote command execution &nbsp; 3. Secure file transfer (SCP/SFTP) &nbsp; 4. Port forwarding / encrypted tunnels</div></div>
+<div style="margin-top:1rem"><strong style="font-size:13px">Essential commands:</strong>
+<span class="cmd">ssh student@192.168.1.10</span>
+<span class="cmd">ssh -p 2222 student@192.168.1.10 &nbsp;&nbsp;(non-standard port)</span>
+<span class="cmd">scp file.txt student@192.168.1.10:/home/student/</span>
+<span class="cmd">scp -r /folder/ student@192.168.1.10:/backup/</span>
+<span class="cmd">ssh-keygen -t rsa -b 4096 &nbsp;&nbsp;(generate key pair)</span>
+<span class="cmd">ssh-copy-id student@192.168.1.10 &nbsp;&nbsp;(copy key to server)</span>
+</div>
+<div style="margin-top:1rem"><strong style="font-size:13px">Hardening /etc/ssh/sshd_config:</strong>
+<span class="cmd">Port 2222</span>
+<span class="cmd">PermitRootLogin no</span>
+<span class="cmd">PasswordAuthentication no</span>
+<span class="cmd">MaxAuthTries 3</span>
+<span class="cmd">AllowUsers admin student</span>
+</div>
+<div class="note-box"><strong>Why change port 22?</strong> Port 22 is constantly targeted by automated bots. Changing port reduces attacks. This is a 1-mark question — mention it every time SSH comes up.</div>`
+  },
+  users: {
+    title: 'User & Group Management',
+    html: `
+<div class="def-row"><div class="def-key">User info file</div><div>/etc/passwd — username:x:UID:GID:comment:home:shell</div></div>
+<div class="def-row"><div class="def-key">Password file</div><div>/etc/shadow — encrypted hashes, root-only</div></div>
+<div class="def-row"><div class="def-key">Group file</div><div>/etc/group — group name, GID, members</div></div>
+<div style="margin-top:1rem"><strong style="font-size:13px">Create a user (full workflow):</strong>
+<span class="cmd">sudo useradd -m -s /bin/bash -c 'Alice Smith' alice</span>
+<span class="cmd">sudo passwd alice &nbsp;&nbsp;← MUST set password after useradd</span>
+<span class="cmd">sudo usermod -aG sudo,www-data alice &nbsp;&nbsp;← ALWAYS use -a with -G</span>
+<span class="cmd">id alice &nbsp;&nbsp;← verify groups</span>
+</div>
+<div style="margin-top:1rem"><strong style="font-size:13px">Other user commands:</strong>
+<span class="cmd">userdel -r alice &nbsp;&nbsp;(-r removes home directory too)</span>
+<span class="cmd">groupadd engineers</span>
+<span class="cmd">sudo visudo &nbsp;&nbsp;← ONLY safe way to edit /etc/sudoers</span>
+</div>
+<div class="note-box"><strong>Common mistake:</strong> Using <code>usermod -G sudo alice</code> without <code>-a</code> REMOVES alice from all other groups! Always: <code>usermod -aG group user</code></div>`
+  },
+  perms2: {
+    title: 'File Permissions',
+    html: `
+<div class="def-row"><div class="def-key">r (read)</div><div>Value = 4. File: view contents. Directory: list contents.</div></div>
+<div class="def-row"><div class="def-key">w (write)</div><div>Value = 2. File: edit. Directory: create/delete files inside.</div></div>
+<div class="def-row"><div class="def-key">x (execute)</div><div>Value = 1. File: run as program. Directory: enter it (cd into it).</div></div>
+<div class="def-row"><div class="def-key">- (none)</div><div>Value = 0. No permission.</div></div>
+<div style="margin-top:1rem;font-size:13px">Three groups: <strong>Owner(u)</strong> &nbsp; <strong>Group(g)</strong> &nbsp; <strong>Others(o)</strong><br><br>
+Example: <code style="font-family:var(--font-mono);background:var(--color-background-tertiary);padding:2px 6px;border-radius:4px">rwxr-xr--</code> = Owner rwx=7, Group r-x=5, Others r--=4 → <strong>754</strong></div>
+<div style="margin-top:1rem"><span class="cmd">chmod 755 script.sh</span><span class="cmd">chmod u+x,g-w file</span><span class="cmd">chmod -R 644 /var/www</span><span class="cmd">chown user:group file</span></div>
+<div class="note-box"><strong>Key numbers to memorise:</strong> 755=programs, 644=files, 600=private(SSH keys), 700=private dir, 777=dangerous avoid</div>`
+  },
+  basics: {
+    title: 'Linux Basics — Key Definitions',
+    html: `
+<div class="def-row"><div class="def-key">Linux</div><div>Free, open-source Unix-like OS kernel by Linus Torvalds (1991). Multi-user, multi-tasking, secure, stable.</div></div>
+<div class="def-row"><div class="def-key">vs UNIX</div><div>UNIX = proprietary, AT&T licensed (1969). Linux = free, inspired by UNIX but written independently. Linux is Unix-LIKE, NOT Unix.</div></div>
+<div class="def-row"><div class="def-key">Kernel</div><div>Core of the OS. Manages hardware — memory, processes, devices, file systems. All programs go through it.</div></div>
+<div class="def-row"><div class="def-key">BASH</div><div>Bourne Again Shell. Default command interpreter. Also a scripting language. Created 1989 for GNU Project.</div></div>
+<div class="def-row"><div class="def-key">BASH vs DOS</div><div>BASH: case-sensitive, / paths, multi-user, free. DOS: case-insensitive, \\ paths, single-user, Microsoft.</div></div>
+<div class="def-row"><div class="def-key">LILO</div><div>Linux Loader. Boot loader — runs at startup, loads kernel into RAM. Replaced by GRUB now.</div></div>
+<div class="def-row"><div class="def-key">Swap space</div><div>Disk area used as virtual memory when RAM is full. Slower than RAM. Usually 1-2× RAM size.</div></div>
+<div class="def-row"><div class="def-key">Open source</div><div>Free, public source code, worldwide peer review → fast security fixes, no vendor lock-in.</div></div>
+<div class="def-row"><div class="def-key">Components</div><div>1. Kernel &nbsp; 2. Shell &nbsp; 3. File System &nbsp; 4. Libraries &nbsp; 5. Utilities</div></div>
+<div class="note-box"><strong>These are 1-mark questions.</strong> The examiner wants a definition PLUS one specific detail. Practice saying each one out loud.</div>`
+  },
+  services: {
+    title: 'Services, Cron & rsync',
+    html: `
+<div style="margin-bottom:1rem"><strong style="font-size:13px">systemctl — manage services:</strong>
+<span class="cmd">systemctl start nginx</span>
+<span class="cmd">systemctl stop nginx</span>
+<span class="cmd">systemctl restart nginx</span>
+<span class="cmd">systemctl enable nginx &nbsp;&nbsp;← auto-start at boot</span>
+<span class="cmd">systemctl status nginx &nbsp;&nbsp;← check if running</span>
+</div>
+<div class="note-box" style="margin-bottom:1rem"><strong>Always do both:</strong> enable AND start. Enable without start = won't run now. Start without enable = won't survive reboot.</div>
+<div style="margin-bottom:1rem"><strong style="font-size:13px">Cron — scheduled tasks:</strong>
+<span class="cmd">crontab -e &nbsp;&nbsp;(edit your jobs)</span>
+<span class="cmd"># Syntax: MIN  HOUR  DAY  MONTH  WEEKDAY  command</span>
+<span class="cmd">0 2 * * *  rsync -avz /home/ /backup/ &nbsp;&nbsp;← daily at 2AM</span>
+<span class="cmd">*/5 * * * *  /usr/bin/check.sh &nbsp;&nbsp;← every 5 minutes</span>
+<span class="cmd">0 0 * * 0  /usr/bin/weekly.sh &nbsp;&nbsp;← every Sunday midnight</span>
+</div>
+<div><strong style="font-size:13px">rsync — efficient backup:</strong>
+<span class="cmd">rsync -avz /home/factory_a/ /backup/factory_a/</span>
+<span class="cmd">rsync -avz --delete src/ dst/ &nbsp;&nbsp;(--delete removes files no longer in src)</span>
+<span class="cmd">rsync -avz -e ssh src/ user@remote:/dst/ &nbsp;&nbsp;(over SSH)</span>
+</div>
+<div class="note-box"><strong>Why rsync not cp?</strong> rsync only transfers CHANGED data — much faster for daily backups.</div>`
+  },
+  firewall: {
+    title: 'iptables — Linux Firewall',
+    html: `
+<div class="def-row"><div class="def-key">INPUT chain</div><div>Rules for traffic coming INTO this machine</div></div>
+<div class="def-row"><div class="def-key">OUTPUT chain</div><div>Rules for traffic going OUT from this machine</div></div>
+<div class="def-row"><div class="def-key">FORWARD chain</div><div>Rules for traffic passing THROUGH (when acting as a router)</div></div>
+<div class="def-row"><div class="def-key">ACCEPT</div><div>Allow the packet through</div></div>
+<div class="def-row"><div class="def-key">DROP</div><div>Silently discard — no reply to sender</div></div>
+<div class="def-row"><div class="def-key">REJECT</div><div>Discard AND send error message back to sender</div></div>
+<div style="margin-top:1rem"><strong style="font-size:13px">Common rules:</strong>
+<span class="cmd">iptables -L -nv &nbsp;&nbsp;(list all rules)</span>
+<span class="cmd">iptables -A INPUT -p tcp --dport 22 -j ACCEPT &nbsp;&nbsp;(allow SSH)</span>
+<span class="cmd">iptables -A INPUT -p tcp --dport 80 -j ACCEPT &nbsp;&nbsp;(allow HTTP)</span>
+<span class="cmd">iptables -A INPUT -p tcp --dport 443 -j ACCEPT &nbsp;&nbsp;(allow HTTPS)</span>
+<span class="cmd">iptables -A INPUT -j DROP &nbsp;&nbsp;(block everything else)</span>
+<span class="cmd">iptables-save > /etc/iptables/rules.v4 &nbsp;&nbsp;(save permanently)</span>
+</div>
+<div class="note-box"><strong>Exam pattern:</strong> The question gives you a scenario (allow web, block SSH from internet) and asks you to write the rules. Always state which CHAIN and which TARGET and explain why.</div>`
+  }
+};
+
+const winContent = {
+  overview: {
+    title: 'What is Windows Server?',
+    html: `
+<div class="def-row"><div class="def-key">What it is</div><div>Windows Server is Microsoft's operating system designed for servers. Unlike desktop Windows, it provides centralised services to many client computers on a network.</div></div>
+<div class="def-row"><div class="def-key">vs Linux</div><div>Windows Server uses a graphical GUI (Server Manager). Linux uses command line. Both can run DHCP, DNS, file sharing — but with different tools.</div></div>
+<div class="def-row"><div class="def-key">Server Core</div><div>Windows Server with NO graphical interface — just command line (cmd / PowerShell). Faster, uses less RAM, more secure. Recommended for servers.</div></div>
+<div class="def-row"><div class="def-key">Server GUI</div><div>Windows Server with full graphical interface. Easier to manage but uses more resources.</div></div>
+<div class="def-row"><div class="def-key">Server Manager</div><div>The main control panel in Windows Server. Used to add roles and features (DHCP, DNS, Active Directory, File Server, Print Server, etc).</div></div>
+<div class="def-row"><div class="def-key">Roles vs Features</div><div>Roles = major server functions (Active Directory, DHCP, DNS, IIS web server). Features = supporting software (.NET, PowerShell, Telnet client).</div></div>
+<div class="note-box"><strong>Key question from your papers:</strong> "What do you understand by server core and server GUI? (2 marks)" — Server Core = no GUI, command line only, efficient. Server GUI = full graphical interface, easier to use.</div>`
+  },
+  ad: {
+    title: 'Active Directory (AD DS)',
+    html: `
+<div class="def-row"><div class="def-key">What it is</div><div>Active Directory Domain Services (AD DS) is Microsoft's centralised system for managing users, computers, and resources in a Windows network. Think of it as a master database of everyone and everything on the network.</div></div>
+<div class="def-row"><div class="def-key">Domain</div><div>A group of computers and users managed by one central authority (the domain controller). All share the same security policies and can access shared resources. Example: biz.local</div></div>
+<div class="def-row"><div class="def-key">Workgroup vs Domain</div><div>Workgroup: each computer manages its own users (max ~10 computers, peer-to-peer). Domain: one central server (DC) manages ALL users and computers — scalable to thousands.</div></div>
+<div class="def-row"><div class="def-key">Domain Controller (DC)</div><div>The server running Active Directory. It authenticates ALL user logins, enforces security policies, and stores the AD database. Without it, no one can log in to the domain.</div></div>
+<div class="def-row"><div class="def-key">Authentication</div><div>AD uses Kerberos protocol. When you log in, the DC checks your username+password against its database and issues a "ticket" that proves your identity to other servers.</div></div>
+<div class="def-row"><div class="def-key">Group Policy (GPO)</div><div>Rules applied automatically to users and computers in the domain. Examples: force password complexity, disable USB drives, set desktop wallpaper, install software automatically.</div></div>
+<div class="def-row"><div class="def-key">OU (Org. Unit)</div><div>A folder inside AD to organise users and computers. Example: OU=Factory_A, OU=Head_Office. Different GPOs can apply to different OUs.</div></div>
+<div class="def-row"><div class="def-key">LDAP</div><div>Lightweight Directory Access Protocol — the protocol used to query and modify the Active Directory database.</div></div>
+<div style="margin-top:1rem"><strong style="font-size:13px">Installing Active Directory (steps — often asked for 4-10 marks):</strong></div>
+<div class="step"><div class="step-num">1</div><div style="font-size:13px">Open Server Manager → click "Add Roles and Features"</div></div>
+<div class="step"><div class="step-num">2</div><div style="font-size:13px">Select "Active Directory Domain Services" role → install</div></div>
+<div class="step"><div class="step-num">3</div><div style="font-size:13px">Click the flag notification → "Promote this server to a domain controller"</div></div>
+<div class="step"><div class="step-num">4</div><div style="font-size:13px">Choose "Add a new forest" → enter domain name (e.g. biz.local)</div></div>
+<div class="step"><div class="step-num">5</div><div style="font-size:13px">Set DSRM (Directory Services Restore Mode) password</div></div>
+<div class="step"><div class="step-num">6</div><div style="font-size:13px">Accept DNS delegation warning → next through all steps → Install</div></div>
+<div class="step"><div class="step-num">7</div><div style="font-size:13px">Server restarts automatically and becomes the Domain Controller</div></div>
+<div class="note-box"><strong>Very important difference — Domain vs Workgroup:</strong> Workgroup = each PC has its own user database, no central control, max ~10 PCs. Domain = one AD server controls everything, central user management, scales to thousands of computers.</div>`
+  },
+  dns: {
+    title: 'DNS Server on Windows',
+    html: `
+<div class="def-row"><div class="def-key">What it does</div><div>Translates hostnames (biz.local, file.biz.local) to IP addresses. Without DNS, users must type IP addresses to reach servers.</div></div>
+<div class="def-row"><div class="def-key">Installation</div><div>DNS is usually installed automatically WITH Active Directory. Can also be added separately via Server Manager → Add Roles → DNS Server.</div></div>
+<div class="def-row"><div class="def-key">Forward Lookup Zone</div><div>Maps hostname → IP address. Example: file.biz.local → 192.168.10.2. This is what users use when typing a server name.</div></div>
+<div class="def-row"><div class="def-key">Reverse Lookup Zone</div><div>Maps IP address → hostname. Example: 192.168.10.2 → file.biz.local. Used by mail servers and security tools.</div></div>
+<div class="def-row"><div class="def-key">A Record</div><div>Address record — maps a hostname to an IPv4 address. The most common record type.</div></div>
+<div class="def-row"><div class="def-key">PTR Record</div><div>Pointer record — used in reverse lookup zones to map IP → hostname.</div></div>
+<div class="def-row"><div class="def-key">MX Record</div><div>Mail Exchange — tells which server handles email for a domain.</div></div>
+<div class="def-row"><div class="def-key">CNAME Record</div><div>Canonical Name — an alias. Example: www.biz.local is an alias for webserver.biz.local.</div></div>
+<div style="margin-top:1rem"><strong style="font-size:13px">Adding DNS records in Windows Server:</strong></div>
+<div class="step"><div class="step-num">1</div><div style="font-size:13px">Open DNS Manager (Server Manager → Tools → DNS)</div></div>
+<div class="step"><div class="step-num">2</div><div style="font-size:13px">Expand your server → Forward Lookup Zones → right-click your zone (biz.local)</div></div>
+<div class="step"><div class="step-num">3</div><div style="font-size:13px">Select "New Host (A or AAAA)" → enter hostname and IP → click "Add Host"</div></div>
+<div class="step"><div class="step-num">4</div><div style="font-size:13px">To verify: open Command Prompt → type <code>nslookup file.biz.local</code></div></div>
+<div class="note-box"><strong>How DNS works (process — often asked for 3 marks):</strong> 1. User types biz.local → 2. Computer checks local cache → 3. Asks DNS server configured in network settings → 4. DNS server looks up zone file → 5. Returns IP address → 6. Browser connects.</div>`
+  },
+  dhcp: {
+    title: 'DHCP Server on Windows',
+    html: `
+<div class="def-row"><div class="def-key">What it does</div><div>Automatically assigns IP addresses to computers on the network. Without DHCP, every device needs a manually configured static IP.</div></div>
+<div class="def-row"><div class="def-key">Scope</div><div>The range of IP addresses the DHCP server can hand out. Example: 192.168.10.10 to 192.168.10.100 for Factory A subnet.</div></div>
+<div class="def-row"><div class="def-key">Lease time</div><div>How long a device keeps its assigned IP before it must renew. Default: 8 days in Windows DHCP. Short leases = more network traffic. Long leases = IPs stay allocated longer.</div></div>
+<div class="def-row"><div class="def-key">Reservation</div><div>Giving a specific device the SAME IP address every time, based on its MAC address. Used for printers, servers, and other devices that need a fixed IP.</div></div>
+<div class="def-row"><div class="def-key">Options</div><div>Additional settings sent with the IP address: default gateway (003), DNS server address (006), domain name (015). Clients use these automatically.</div></div>
+<div style="margin-top:1rem"><strong style="font-size:13px">Setting up DHCP in Windows Server:</strong></div>
+<div class="step"><div class="step-num">1</div><div style="font-size:13px">Server Manager → Add Roles → DHCP Server → Install</div></div>
+<div class="step"><div class="step-num">2</div><div style="font-size:13px">After install: click flag → "Complete DHCP Configuration" → Authorise the server</div></div>
+<div class="step"><div class="step-num">3</div><div style="font-size:13px">Open DHCP Manager → expand server → right-click "IPv4" → New Scope</div></div>
+<div class="step"><div class="step-num">4</div><div style="font-size:13px">Name the scope (e.g. "Factory A") → set start IP (192.168.10.10) and end IP (192.168.10.62)</div></div>
+<div class="step"><div class="step-num">5</div><div style="font-size:13px">Set subnet mask (255.255.255.192 for /26) → set exclusions if needed</div></div>
+<div class="step"><div class="step-num">6</div><div style="font-size:13px">Set lease duration (e.g. 8 days) → set gateway and DNS options → Activate scope</div></div>
+<div class="note-box"><strong>Authorising DHCP:</strong> In Windows domain, DHCP servers must be "authorised" in Active Directory before they can hand out addresses. This prevents rogue DHCP servers. Without authorisation, the scope won't activate.</div>`
+  },
+  domain: {
+    title: 'Joining Clients to a Domain',
+    html: `
+<div style="margin-bottom:1rem"><p style="font-size:13px;color:var(--color-text-secondary)">After setting up Active Directory, client computers must join the domain to use centralised login and resources.</p></div>
+<div style="margin-bottom:1rem"><strong style="font-size:13px">Step-by-step — joining a Windows client to biz.local:</strong></div>
+<div class="step"><div class="step-num">1</div><div style="font-size:13px">On the client PC: set DNS server to the Domain Controller's IP (192.168.10.2). The client MUST be able to resolve the domain name.</div></div>
+<div class="step"><div class="step-num">2</div><div style="font-size:13px">Right-click "This PC" → Properties → "Change settings" next to computer name</div></div>
+<div class="step"><div class="step-num">3</div><div style="font-size:13px">Click "Change" → select "Domain" → type the domain name: biz.local</div></div>
+<div class="step"><div class="step-num">4</div><div style="font-size:13px">When prompted: enter domain administrator credentials (username + password)</div></div>
+<div class="step"><div class="step-num">5</div><div style="font-size:13px">"Welcome to the biz.local domain" message appears → click OK → Restart PC</div></div>
+<div class="step"><div class="step-num">6</div><div style="font-size:13px">After restart: at login screen, click "Other user" → type domain username (biz\\alice or alice@biz.local)</div></div>
+<div style="margin-top:1rem" class="def-row"><div class="def-key">After joining</div><div>The computer appears in AD (Active Directory Users and Computers → Computers folder). Group Policies are applied automatically.</div></div>
+<div class="def-row"><div class="def-key">Benefits</div><div>Single sign-on (one username/password works on any domain PC), centralised resource access, Group Policy enforcement, IT can manage all PCs from one place.</div></div>
+<div class="note-box"><strong>Common exam question:</strong> "Briefly describe the step-by-step procedure for creating a domain and joining clients. (4 marks)" — The steps above are your answer. Install AD DS → promote to DC → configure DNS/DHCP → join clients from their network settings.</div>`
+  },
+  install: {
+    title: 'Windows Server Installation Steps',
+    html: `
+<div style="margin-bottom:1rem"><p style="font-size:13px;color:var(--color-text-secondary)">The IUG 2026 paper asks for step-by-step Windows Server 2012/2016 installation. These steps apply to all recent versions.</p></div>
+<div class="step"><div class="step-num">1</div><div style="font-size:13px"><strong>Boot from installation media</strong> — Insert DVD or USB drive with Windows Server ISO. Start the computer and boot from the media (press F12 for boot menu).</div></div>
+<div class="step"><div class="step-num">2</div><div style="font-size:13px"><strong>Select language and region</strong> — Choose language, time format, and keyboard layout → click Next → Install Now.</div></div>
+<div class="step"><div class="step-num">3</div><div style="font-size:13px"><strong>Enter product key</strong> — Enter the Windows Server licence key (or skip for evaluation).</div></div>
+<div class="step"><div class="step-num">4</div><div style="font-size:13px"><strong>Choose edition</strong> — Select Standard or Datacenter. Choose "with Desktop Experience" for GUI or leave as Server Core for command-line only.</div></div>
+<div class="step"><div class="step-num">5</div><div style="font-size:13px"><strong>Accept licence terms</strong> — Read and accept the Microsoft licence agreement.</div></div>
+<div class="step"><div class="step-num">6</div><div style="font-size:13px"><strong>Choose installation type</strong> — Select "Custom: Install Windows only" for a fresh installation.</div></div>
+<div class="step"><div class="step-num">7</div><div style="font-size:13px"><strong>Select disk partition</strong> — Choose the disk/partition to install on. Create/format partitions if needed.</div></div>
+<div class="step"><div class="step-num">8</div><div style="font-size:13px"><strong>Installation proceeds</strong> — Windows copies files, installs features, restarts several times. Takes 20–40 minutes.</div></div>
+<div class="step"><div class="step-num">9</div><div style="font-size:13px"><strong>Set Administrator password</strong> — Create a strong password for the built-in Administrator account.</div></div>
+<div class="step"><div class="step-num">10</div><div style="font-size:13px"><strong>Post-installation</strong> — Log in → Server Manager opens automatically → set static IP → configure hostname → add roles (AD, DNS, DHCP).</div></div>
+<div class="note-box"><strong>Exam tip:</strong> When asked for installation steps, always mention: boot media → edition choice (Core vs GUI) → partitioning → Administrator password → post-install static IP and hostname configuration.</div>`
+  }
+};
+
+const qaData = [
+  {q:"What is SSH and what does it stand for? (2 marks)", a:"SSH = Secure Shell. An encrypted network protocol for secure remote login and command execution on Linux servers. All traffic is encrypted — unlike Telnet which sends data in plaintext. Default port: <code>22</code>."},
+  {q:"List 4 things SSH can do. (2 marks)", a:"1. Secure remote terminal login &nbsp; 2. Execute commands on remote systems &nbsp; 3. Transfer files securely via SCP/SFTP &nbsp; 4. Create encrypted tunnels for port forwarding."},
+  {q:"Why is it not advisable to login as root? (1 mark)", a:"Any typing mistake can destroy the system. Malware gets full privileges if root is compromised. No audit trail of who did what. Normal users with <code>sudo</code> are safer — actions are logged and limited."},
+  {q:"What is in the /etc/sudoers file? (1 mark)", a:"Who can use sudo, which commands they can run, whether a password is required, which hosts the rules apply to, and which user they can run commands as. Always edit with <code>sudo visudo</code> — never edit directly."},
+  {q:"What is the difference between UNIX and Linux? (1 mark)", a:"UNIX is proprietary and licensed — created by AT&T (1969). Linux is free and open-source — created by Linus Torvalds (1991). Linux is Unix-LIKE (inspired by UNIX, POSIX-compliant) but is NOT the same code as UNIX."},
+  {q:"What is Active Directory? (2 marks)", a:"Active Directory Domain Services (AD DS) is Microsoft's centralised directory service. It manages all users, computers, and resources in a Windows domain. Provides single sign-on (Kerberos), Group Policy enforcement, and centralised administration. The server running AD is called the Domain Controller."},
+  {q:"What is the difference between a workgroup and a domain? (4 marks)", a:"Workgroup: each PC manages its own user accounts, no central server, maximum ~10 computers, no centralised security, simple peer-to-peer. Domain: one Domain Controller manages ALL users and computers centrally, scales to thousands of devices, enforces Group Policy, single sign-on, centralised IT management. Enterprise environments always use domains."},
+  {q:"What is a Domain Controller? (1 mark)", a:"A Domain Controller (DC) is the server running Active Directory. It authenticates ALL user logins in the domain, stores the AD database, enforces security policies, and is required for the domain to function. Without it, no domain users can log in."},
+  {q:"Step-by-step procedure for creating a domain and joining clients. (4 marks)", a:"1. Install Windows Server → set static IP → set hostname. 2. Add 'Active Directory Domain Services' role via Server Manager. 3. Promote server to DC: 'Add a new forest' → set domain name (e.g. biz.local) → set DSRM password → install → restart. 4. On each client: set DNS to DC's IP, then right-click This PC → Properties → Change → Domain → enter domain name → enter admin credentials → restart."},
+  {q:"What is DNS and how does it work? (3 marks)", a:"DNS (Domain Name System) translates human-readable hostnames (google.com) to IP addresses. Process: 1. User types hostname in browser → 2. Computer checks local cache → 3. Queries DNS server (configured in network settings) → 4. DNS server queries root, then TLD, then authoritative server → 5. IP address returned → 6. Connection made. Without DNS, users must remember IP addresses."},
+  {q:"What is DHCP scope and lease time? (2 marks)", a:"Scope = the range of IP addresses the DHCP server can assign (e.g. 192.168.10.10 to 192.168.10.62 for Factory A). Lease time = how long a device keeps its assigned IP before it must renew. Windows DHCP default: 8 days. After lease expires, the IP returns to the pool if not renewed."},
+  {q:"What is rsync? Write the command to sync /home/factory_a/ to /backup/ daily. (2 marks)", a:"rsync is a fast file synchronisation tool that only transfers CHANGED data — making it efficient for daily backups. Command (add to crontab): <code>0 2 * * * rsync -avz --delete /home/factory_a/ /backup/factory_a/</code> — runs every day at 2 AM. <code>-a</code>=preserve permissions, <code>-v</code>=verbose, <code>-z</code>=compress, <code>--delete</code>=mirror deletions."},
+  {q:"Name the 3 iptables chains and 3 main targets. (3 marks)", a:"Chains: INPUT (traffic coming INTO the machine), OUTPUT (traffic going OUT), FORWARD (traffic passing THROUGH — used when machine is a router). Targets: ACCEPT (allow packet through), DROP (silently discard, no reply), REJECT (discard and send error back to sender)."},
+  {q:"What is the difference between full, incremental and differential backup? (1 mark)", a:"Full: copy all data — slowest to create, fastest to restore. Incremental: only changes since the LAST backup (any type) — fastest to create, slowest to restore (need full + all incrementals). Differential: changes since the LAST FULL backup — medium speed both ways. For BIZ daily backups, incremental is most efficient."},
+  {q:"What is the 3-2-1 backup rule? (2 marks)", a:"Keep 3 copies of data, stored on 2 different types of media, with 1 copy stored offsite. For BIZ: original data on servers (copy 1) + local NAS backup (copy 2) + cloud or remote data centre (copy 3, offsite). Protects against hardware failure, fire, theft, and ransomware."},
+];
+
+const quizData = [
+  {q:"What port does SSH use by default?", opts:["21","22","80","443"], correct:1, exp:"SSH uses port 22 by default. Port 21 is FTP, 80 is HTTP, 443 is HTTPS."},
+  {q:"What does chmod 644 mean?", opts:["Owner rwx, others nothing","Owner rw, group r, others r","Everyone can do everything","Owner read only"], correct:1, exp:"644 = Owner: 4+2=6 (rw-), Group: 4 (r--), Others: 4 (r--). Owner can edit, everyone else can only read."},
+  {q:"Which file stores encrypted passwords in Linux?", opts:["/etc/passwd","/etc/group","/etc/shadow","/etc/sudoers"], correct:2, exp:"/etc/shadow stores password hashes and is readable only by root. /etc/passwd stores usernames and UIDs but the 'x' in the password field means the actual hash is in /etc/shadow."},
+  {q:"What is a Domain Controller?", opts:["A network switch","The server running Active Directory that authenticates all domain users","A type of firewall","A DNS record type"], correct:1, exp:"A Domain Controller (DC) runs Active Directory Domain Services. It authenticates ALL login requests in the domain and is the central authority for the entire Windows domain."},
+  {q:"What does 'systemctl enable nginx' do?", opts:["Starts nginx immediately","Makes nginx start automatically at every boot","Installs nginx","Checks nginx status"], correct:1, exp:"enable = auto-start at boot. To also start NOW, you need: systemctl enable nginx AND systemctl start nginx."},
+  {q:"Which usermod option ADDS a user to a group without removing existing groups?", opts:["-G group user","-aG group user","-g group user","-add group user"], correct:1, exp:"Always use -a (append) with -G. Without -a, usermod REPLACES all group memberships instead of adding to them. This is one of the most common mistakes!"},
+  {q:"What is Active Directory's authentication protocol?", opts:["LDAP","SSH","Kerberos","NTLM"], correct:2, exp:"Active Directory uses Kerberos for authentication. LDAP is used to QUERY the AD database. Kerberos issues 'tickets' that prove identity without resending the password."},
+  {q:"What does rsync -avz --delete do?", opts:["Creates a zip archive","Synchronises files, preserving permissions, compressing data, and deleting files in destination that are not in source","Deletes all files","Only copies new files without checking existing ones"], correct:1, exp:"-a=archive (preserve permissions+timestamps), -v=verbose, -z=compress during transfer, --delete=remove destination files that no longer exist in source. Perfect for incremental backups."},
+  {q:"In iptables, which chain handles traffic coming INTO the server?", opts:["FORWARD","OUTPUT","INPUT","INCOMING"], correct:2, exp:"INPUT = traffic coming INTO the local machine. OUTPUT = going out. FORWARD = passing through (router). Remember: INPUT = Incoming."},
+  {q:"What must you do on a Windows client BEFORE joining a domain?", opts:["Install Active Directory","Set the DNS server to point to the Domain Controller's IP","Create a user account","Disable the firewall"], correct:1, exp:"The client must be able to RESOLVE the domain name (e.g. biz.local). This requires the DNS server to be set to the Domain Controller's IP address. Without correct DNS, domain join will fail."},
+];
+
+let currentQuiz = 0;
+let score = 0;
+let answered = false;
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='qa') buildQA();
+  if(id==='quiz') buildQuiz();
+  if(id==='linux') showLinux('ssh');
+  if(id==='windows') showWin('overview');
+}
+
+function showLinux(key) {
+  document.querySelectorAll('[id^="tc-"]').forEach(c => c.classList.remove('active'));
+  document.getElementById('tc-'+key).classList.add('active');
+  const d = linuxContent[key];
+  document.getElementById('linux-content').innerHTML = `<h3>${d.title}</h3>${d.html}`;
+}
+
+function showWin(key) {
+  document.querySelectorAll('[id^="wc-"]').forEach(c => c.classList.remove('active'));
+  document.getElementById('wc-'+key).classList.add('active');
+  const d = winContent[key];
+  document.getElementById('win-content').innerHTML = `<h3>${d.title}</h3>${d.html}`;
+}
+
+function buildQA() {
+  const el = document.getElementById('qa-list');
+  el.innerHTML = qaData.map((item,i) => `
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(${i})">
+        <span>${item.q}</span>
+        <i class="ti ti-chevron-down" aria-hidden="true" id="qa-icon-${i}"></i>
+      </div>
+      <div class="qa-a" id="qa-a-${i}">${item.a}</div>
+    </div>`).join('');
+}
+
+function toggleQA(i) {
+  const a = document.getElementById('qa-a-'+i);
+  a.classList.toggle('open');
+}
+
+function buildQuiz() {
+  currentQuiz = 0; score = 0; answered = false;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const container = document.getElementById('quiz-container');
+  if(currentQuiz >= quizData.length) {
+    const pct = Math.round((score/quizData.length)*100);
+    container.innerHTML = `<div class="score-box">
+      <div style="font-size:14px;color:var(--color-text-secondary);margin-bottom:8px">Your score</div>
+      <div class="score-num">${score}/${quizData.length}</div>
+      <div style="font-size:14px;color:var(--color-text-secondary);margin:8px 0 1rem">${pct}% — ${pct>=80?'Excellent! Distinction level':'Keep studying — review the Q&A section'}</div>
+      <div class="progress-bar" style="margin-bottom:1.5rem"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <button onclick="buildQuiz()" style="padding:8px 20px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);cursor:pointer;font-size:13px">Try again ↗</button>
+    </div>`;
+    return;
+  }
+  const q = quizData[currentQuiz];
+  answered = false;
+  container.innerHTML = `<div class="quiz-card">
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px">Question ${currentQuiz+1} of ${quizData.length}</div>
+    <div class="progress-bar" style="margin-bottom:1rem"><div class="progress-fill" style="width:${Math.round(currentQuiz/quizData.length*100)}%"></div></div>
+    <div class="quiz-q">${q.q}</div>
+    ${q.opts.map((o,i) => `<button class="quiz-opt" onclick="answer(${i})" id="opt-${i}">${o}</button>`).join('')}
+    <div class="quiz-feedback" id="qfb">${q.exp}</div>
+    <button class="quiz-next" id="qnext" onclick="nextQ()">${currentQuiz===quizData.length-1?'See results':'Next question →'}</button>
+  </div>`;
+}
+
+function answer(i) {
+  if(answered) return;
+  answered = true;
+  const q = quizData[currentQuiz];
+  if(i===q.correct) { document.getElementById('opt-'+i).classList.add('correct'); score++; }
+  else { document.getElementById('opt-'+i).classList.add('wrong'); document.getElementById('opt-'+q.correct).classList.add('correct'); }
+  document.getElementById('qfb').classList.add('show');
+  document.getElementById('qnext').style.display='inline-block';
+}
+
+function nextQ() { currentQuiz++; renderQuestion(); }
+
+showLinux('ssh');
+showWin('overview');
+buildQA();
+</script>
